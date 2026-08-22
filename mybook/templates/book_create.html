@@ -1,0 +1,92 @@
+{% extends "_base.html" %}
+{% load static %} 
+{% block title %}Create Book{% endblock %}
+{% block content %}
+<section class="row justify-content-center">
+    <div class="col-lg-9">  
+        <a class="text-decoration-none text-muted small" href="{% if object %}{% url 'book-list' object.author.id %}{% else %}{% url 'author-list' %}{% endif %}">
+            <i class="fas fa-arrow-left me-1"></i>Back
+        </a>
+        <div class="page-card bg-white p-4 mt-3">
+            <h1 class="h3 fw-bold mb-1">{% if object %}Edit book{% else %}Add new book{% endif %}</h1>
+            <p class="text-muted mb-4">Add the book information and attach related files if needed.</p>
+            <form enctype="multipart/form-data" method="post" action="">{% csrf_token %}
+                <div class="row">
+                    {% for field in form %}
+                    {% if field == form.title or field == form.description %}
+                    <div class="col-md-12 mb-3">
+                        {{ field.label_tag }}
+                        {{ field }}
+                        {{ field.errors }}
+                    </div>
+                    {% endif %}
+                    {% if not field == form.title and not field == form.description %}
+                    <div class="col-md-6 mb-3">
+                        {{ field.label_tag }}
+                        {{ field }}
+                        {{ field.errors }}
+                    </div>
+                    {% endif %}
+                    {% endfor %}
+                </div>
+
+                <div class="border-top pt-4 mt-2">
+                    <div class="d-flex align-items-center justify-content-between gap-3 mb-3">
+                        <h2 class="h5 fw-bold mb-0">Files</h2>
+                        <span class="small text-muted">Optional attachments</span>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table align-middle">
+                            {{ bookfiles.management_form }}
+                            {% for form in bookfiles.forms %}
+                            {% if forloop.first %}
+                            <thead>
+                                <tr>
+                                    {% for field in form.visible_fields %}
+                                    <th>{{ field.label|capfirst }}</th>
+                                    {% endfor %}
+                                </tr>
+                            </thead>
+                            <tbody>
+                            {% endif %}
+                                <tr class="{% cycle 'row1' 'row2' %} formset_row-{{ bookfiles.prefix }}">
+                                    {% for field in form.visible_fields %}
+                                    <td>
+                                        {% if forloop.first %}
+                                        {% for hidden in form.hidden_fields %}
+                                        {{ hidden }}
+                                        {% endfor %}
+                                        {% endif %}
+                                        {{ field.errors.as_ul }}
+                                        {{ field }}
+                                    </td>
+                                    {% endfor %}
+                                </tr>
+                            {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="d-flex gap-2 justify-content-end mt-4">
+                    <a class="btn btn-outline-secondary" href="{% if object %}{% url 'book-list' object.author.id %}{% else %}{% url 'author-list' %}{% endif %}">Cancel</a>
+                    <button type="submit" class="btn btn-primary" value="Save">
+                        <i class="fas fa-save me-2"></i>Save book
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script type="text/javascript">
+    $('.formset_row-{{ bookfiles.prefix }}').formset({
+        addText: '<i class="fas fa-plus me-1"></i>Add file',
+        deleteText: '<i class="fas fa-trash me-1"></i>Remove',
+        prefix: '{{ bookfiles.prefix }}',
+        addCssClass: 'btn btn-outline-primary btn-sm mt-2',
+        deleteCssClass: 'btn btn-outline-danger btn-sm',
+    });
+</script>
+{% endblock %}

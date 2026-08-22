@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    {% include "_head.html" %}
+    <title>{% block title %}My Book{% endblock %}</title>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-light app-navbar sticky-top">
+        <div class="container app-shell">
+            <a class="navbar-brand fw-bold" href="{% url 'author-list' %}">
+                <i class="fas fa-book-open me-2 text-primary"></i>My Book
+            </a>
+            <div class="ms-auto d-flex gap-2">
+                <a class="btn btn-outline-primary btn-sm" href="{% url 'author-list' %}">
+                    <i class="fas fa-users me-1"></i>Authors
+                </a>
+                <a class="btn btn-primary btn-sm" href="{% url 'author-add' %}">
+                    <i class="fas fa-plus me-1"></i>Author
+                </a>
+            </div>
+        </div>
+    </nav>
+    <main class="container app-shell my-5">
+        {% block content %}{% endblock %}  
+    </main> 
+    {% block scripts %}{% endblock %} 
+</body>
+</html>

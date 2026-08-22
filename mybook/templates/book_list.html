@@ -1,0 +1,62 @@
+{% extends "_base.html" %}
+{% block title %}Add Book{% endblock %}
+{% block content %} 
+<section class="d-flex flex-column flex-md-row align-items-md-end justify-content-between gap-3 mb-4">
+    <div>
+        <a class="text-decoration-none text-muted small" href="{% url 'author-list' %}">
+            <i class="fas fa-arrow-left me-1"></i>Back to authors
+        </a>
+        <h1 class="page-title mb-2 mt-2">{{ author.0.first_name }} {{ author.0.last_name }}</h1>
+        <p class="page-subtitle mb-0">Books registered for this author.</p>
+    </div>
+    <a class="btn btn-primary" href="{% url 'book-add' pk %}">
+        <i class="fas fa-book-medical me-2"></i>Add book
+    </a>
+</section>
+
+{% if author_book %}
+<div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4">
+    {% for book in author_book %}
+    <div class="col">
+        <div class="card book-card h-100 overflow-hidden">
+            {% if book.image_cap %}
+                <img src="{{ book.image_cap.url }}" class="card-img-top book-cover" alt="{{ book.title }}">
+            {% else %}
+                <img src="https://i.ibb.co/6t99F8z/sem-foto.jpg" class="card-img-top book-cover" alt="No cover available">
+            {% endif %} 
+            <div class="card-body d-flex flex-column"> 
+                <div class="d-flex justify-content-between align-items-start gap-3 mb-3">
+                    <span class="badge bg-light text-dark border">{{ book.pub_data }}</span>
+                    <div class="d-inline-flex gap-2">
+                        <a class="action-link" href="{% url 'book-update' book.pk %}" title="Edit book">
+                            <i class="fas fa-edit"></i>
+                        </a>
+                        <a class="action-link text-danger" href="{% url 'book-delete' book.pk %}" title="Delete book">
+                            <i class="fas fa-trash"></i>
+                        </a>
+                    </div>
+                </div> 
+                <h5 class="card-title fw-bold">{{ book.title }}</h5> 
+                <p class="card-text text-muted">{{ book.description|truncatechars:110 }}</p>
+            </div>
+            <div class="card-footer bg-white border-0 pt-0 pb-3 px-3">
+                {% for el in book.files.all %}
+                <a class="badge bg-light text-dark border text-decoration-none me-1" href="{{ el.created_file }}" target="_blank">
+                    <i class="fas fa-file me-1"></i>{{ el.name_file }}
+                </a>
+                {% empty %}
+                <span class="small text-muted">No files attached.</span>
+                {% endfor %}
+            </div> 
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty-state bg-white">
+    <i class="fas fa-book fa-2x mb-3 text-primary"></i>
+    <p class="mb-3">No books registered for this author yet.</p>
+    <a class="btn btn-primary" href="{% url 'book-add' pk %}">Add the first book</a>
+</div>
+{% endif %}
+{% endblock %}

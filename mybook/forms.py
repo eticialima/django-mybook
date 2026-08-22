@@ -1,0 +1,47 @@
+from django import forms 
+from .models import Author, Book, BookFiles
+
+class AuthorForm(forms.ModelForm):    
+    class Meta:
+        model = Author
+        fields = '__all__'
+    
+    def __init__(self, *args, **kwargs):
+        super(AuthorForm, self).__init__(*args, **kwargs)
+        for field_name, field in self.fields.items():
+            field.widget.attrs['class'] = 'form-control'
+            field.widget.attrs['placeholder'] = field.label
+
+class BookForm(forms.ModelForm):
+    pub_data = forms.DateField(widget=forms.DateInput(attrs={'type': 'date',}))  
+    class Meta:
+        model = Book
+        exclude = ()
+        
+    def __init__(self, *args, **kwargs):
+        super(BookForm, self).__init__(*args, **kwargs) 
+        for field_name, field in self.fields.items():
+            field.widget.attrs['class'] = 'form-control'
+            field.widget.attrs['placeholder'] = field.label
+        del self.fields['author'] 
+        del self.fields['created_date'] 
+
+class BookFilesForm(forms.ModelForm): 
+    class Meta:
+        model = BookFiles
+        exclude = () 
+        
+    def __init__(self, *args, **kwargs):
+        super(BookFilesForm, self).__init__(*args, **kwargs)
+        for field_name, field in self.fields.items():
+            field.widget.attrs['class'] = 'form-control'
+            field.widget.attrs['placeholder'] = field.label
+        
+BookFilesFormSet = forms.inlineformset_factory(
+    Book, 
+    BookFiles,
+    form=BookFilesForm, 
+    fields=['name_file','created_file'],
+    extra=1, 
+    can_delete=True
+)

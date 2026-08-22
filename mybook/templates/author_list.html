@@ -1,0 +1,62 @@
+{% extends "_base.html" %}
+{% load static %}
+{% block title %}List Author{% endblock %}
+{% block content %}
+<section class="d-flex flex-column flex-md-row align-items-md-end justify-content-between gap-3 mb-4">
+    <div>
+        <h1 class="page-title mb-2">Library Books</h1>
+        <p class="page-subtitle mb-0">Organize authors, books, covers and attached files in one clean place.</p>
+    </div>
+    <a class="btn btn-primary" href="{% url 'author-add' %}">
+        <i class="fas fa-user-plus me-2"></i>Add author
+    </a>
+</section>
+
+<section class="page-card bg-white p-3 p-md-4">
+    {% if author_list %}
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th scope="col">Id</th>
+                    <th scope="col">Name</th>
+                    <th scope="col">E-mail</th>
+                    <th scope="col">Books</th>
+                    <th scope="col" class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for el in author_list %}
+                <tr>
+                    <td class="text-muted">{{ forloop.counter }}</td>
+                    <td class="fw-semibold">{{ el.first_name }} {{ el.last_name }}</td>
+                    <td>{{ el.email }}</td>
+                    <td>
+                        <a class="btn btn-sm btn-outline-primary" href="{% url 'book-list' el.id %}">
+                            <i class="fas fa-book me-1"></i>View books
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        <div class="d-inline-flex gap-2">
+                            <a class="action-link" href="{% url 'author-update' el.id %}" title="Edit author">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                            <a class="action-link text-danger" href="{% url 'author-delete' el.id %}" title="Delete author">
+                                <i class="fas fa-trash"></i>
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <i class="fas fa-user-plus fa-2x mb-3 text-primary"></i>
+        <p class="mb-3">No authors registered yet.</p>
+        <a class="btn btn-primary" href="{% url 'author-add' %}">Add the first author</a>
+    </div>
+    {% endif %}
+</section>
+{% endblock %}

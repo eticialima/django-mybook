@@ -1,0 +1,32 @@
+{% extends "_base.html" %}
+{% load static %}
+{% block title %}Create Author{% endblock %}
+{% block content %} 
+<section class="row justify-content-center">
+    <div class="col-lg-7">
+        <a class="text-decoration-none text-muted small" href="{% url 'author-list' %}">
+            <i class="fas fa-arrow-left me-1"></i>Back to authors
+        </a>
+        <div class="page-card bg-white p-4 mt-3">
+            <h1 class="h3 fw-bold mb-1">{% if object %}Edit author{% else %}Add new author{% endif %}</h1>
+            <p class="text-muted mb-4">Keep author details easy to find across the library.</p>
+            <form action="" method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                {% for field in form %}
+                <div class="mb-3">
+                    {{ field.label_tag }}
+                    {{ field }}
+                    {{ field.errors }}
+                </div>
+                {% endfor %}
+                <div class="d-flex gap-2 justify-content-end mt-4">
+                    <a class="btn btn-outline-secondary" href="{% url 'author-list' %}">Cancel</a>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save me-2"></i>Save author
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+{% endblock %}
